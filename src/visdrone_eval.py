@@ -6,9 +6,11 @@ correct detection inside such a region as a false positive. It also reports no a
 object size, although most VisDrone objects are tiny.
 
 This module rebuilds ground truth from the raw VisDrone annotations. It marks ignored regions
-as COCO crowd regions, so detections there count as neither true nor false positives, which
-follows the official VisDrone protocol. It then runs pycocotools' COCOeval, allowing up to
-500 detections per image as VisDrone does, and reports AP overall, by object size and by class.
+as COCO crowd regions, so detections there count as neither true nor false positives. This is
+an adapted COCO evaluation: it carries VisDrone's rule that ignored regions are not scored into
+COCO's crowd mechanism, and is not the official VisDrone toolkit. It then runs pycocotools'
+COCOeval, allowing up to 500 detections per image as VisDrone does, and reports AP overall, by
+object size and by class.
 """
 
 import json

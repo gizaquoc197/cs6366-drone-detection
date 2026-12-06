@@ -762,7 +762,7 @@ def fig_scoring(inputs):
               else f"{_fmt(size[0], signed=verb == 'changes')} to {_fmt(size[-1], signed=verb == 'changes')}")
     title = f"VisDrone-aware scoring {verb} AP50-95 by {amount}"
     caption = ("Ultralytics drops VisDrone's ignored regions, so detections in unlabelled crowds count as "
-               "false positives; VisDrone-aware scoring treats them as crowds, as the official protocol does, "
+               "false positives; VisDrone-aware scoring treats them as COCO crowd regions, which are not scored, "
                "and allows 500 detections per image. Numbers: the difference.")
     subtitle = f"Same predictions scored two ways, {_split_text(inputs)}, {_interval_text(inputs.ref['bootstrap'])}"
     _finish(fig, title, subtitle, caption)

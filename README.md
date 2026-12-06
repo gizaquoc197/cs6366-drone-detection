@@ -9,10 +9,10 @@ We fine-tune a COCO-pretrained YOLO11 detector in PyTorch, using the Ultralytics
 
 Ultralytics makes the training itself simple, so the core of our work is a **rigorous evaluation**:
 
-- **VisDrone-aware scoring.** Ultralytics' VisDrone conversion deletes the dataset's *ignored regions*, so its built-in mAP counts correct detections inside unlabelled crowds as false positives. Our evaluator (`src/visdrone_eval.py`) rebuilds ground truth from the raw annotations, treats ignored regions as COCO crowd regions as the official VisDrone protocol does, and allows 500 detections per image.
+- **VisDrone-aware scoring.** Ultralytics' VisDrone conversion deletes the dataset's *ignored regions*, so its built-in mAP counts correct detections inside unlabelled crowds as false positives. Our evaluator (`src/visdrone_eval.py`) rebuilds ground truth from the raw annotations, treats ignored regions as COCO crowd regions so that detections inside them are not scored, and allows 500 detections per image. It is an adapted COCO evaluation, not the official VisDrone toolkit.
 - **Accuracy by object size and class.** COCO AP for small, medium and large objects, and for each of the 10 classes.
-- **One controlled experiment.** Change a single design choice, with input size (640 against 1280) as the leading candidate, and keep the data splits, seed and schedule fixed.
-- **Uncertainty and a held-out test set.** Bootstrap confidence intervals and repeated seeds where GPU time allows, with development on the validation split and one final evaluation on the held-out test-dev split.
+- **One controlled experiment.** We change one design choice, the input size (640 against 1280 pixels), and keep everything else fixed: the model (YOLO11n), the training recipe and the schedule (50 epochs). Each input size is trained with three seeds (0, 1 and 2).
+- **Uncertainty and a held-out test set.** 95% confidence intervals from a bootstrap over *scenes*: VisDrone's images come in series from the same scene, so resampling single images would understate the uncertainty. Models with the same seed are compared pairwise on the same resampled scenes, and the three seeds show the spread from training itself. We develop on the validation split and evaluate each final model once on the held-out test-dev split.
 
 ## Team
 
@@ -29,7 +29,7 @@ Ultralytics makes the training itself simple, so the core of our work is a **rig
   We download it through Ultralytics' [VisDrone dataset config](https://docs.ultralytics.com/datasets/detect/visdrone/). The data is not stored in this repository.
 - **COCO** (used only through the pretrained YOLO11 weights): <https://cocodataset.org/>
 
-## Initial work
+## Notebooks
 
 [`notebooks/01_data_and_baseline.ipynb`](notebooks/01_data_and_baseline.ipynb)
 ([open in Colab](https://colab.research.google.com/github/gizaquoc197/cs6366-drone-detection/blob/main/notebooks/01_data_and_baseline.ipynb))
@@ -39,17 +39,49 @@ covers the project's first stage:
 2. Fine-tunes YOLO11n on a share of one epoch, to check the pipeline end to end and time an epoch on the available GPU.
 3. Evaluates that model with both Ultralytics' built-in mAP and our VisDrone-aware evaluator.
 
-The smoke-test model is not a result. The full fine-tuning runs and the controlled experiment are the next stage.
+The smoke-test model is not a result. The experiment below produces the results.
 
-## Running it
+The notebook runs on Colab with a GPU runtime: it clones this repository and installs `requirements.txt`. To run it locally, install the requirements in a Python 3.10–3.12 environment and start Jupyter from the repository root.
 
-Open the notebook in Colab with a GPU runtime and run all cells. It clones this repository and installs `requirements.txt`. To run it locally instead, install the requirements in a Python 3.10–3.12 environment and start Jupyter from the repository root.
+## Reproducing the results
+
+From the repository root, in a Python 3.10–3.12 environment:
+
+```bash
+pip install -r requirements.txt
+python src/prepare_data.py     # VisDrone through Ultralytics, plus the raw val and test-dev annotations (about 2 GB)
+
+bash src/run_experiments.sh    # the six training runs: input size 640 and 1280, seeds 0-2, 50 epochs each
+
+# Validation: score each run, then compare the two input sizes for each seed
+python src/evaluate.py run --run img640-s0 --split val
+python src/evaluate.py compare --a img640-s0 --b img1280-s0 --split val
+
+# Held-out test-dev: once per final model
+python src/evaluate.py run --run img640-s0 --split test --final
+
+# Figures and summary table
+python src/report.py --groups 640=img640-s0,img640-s1,img640-s2 1280=img1280-s0,img1280-s1,img1280-s2 \
+    --split val --out figures/val
+
+pytest -q tests
+```
+
+Training uses the Apple GPU (MPS) when there is one, and otherwise Ultralytics' default device, such as a CUDA GPU. Evaluation runs on the CPU by default. The results files are described in [`docs/results_format.md`](docs/results_format.md).
 
 ## Repository layout
 
 ```
-notebooks/01_data_and_baseline.ipynb   data audit, smoke test, evaluation harness
+src/prepare_data.py                    downloads VisDrone and the raw annotations with ignored regions
+src/train.py                           one training run with the fixed recipe
+src/run_experiments.sh                 the six runs of the controlled experiment, in seed pairs
 src/visdrone_eval.py                   VisDrone-aware COCO evaluation
+src/bootstrap.py                       scene-level bootstrap intervals and paired differences
+src/evaluate.py                        scores one model or compares two; writes results/*.json
+src/report.py                          figures and summary table from the results files
+docs/results_format.md                 format of the results files
+notebooks/01_data_and_baseline.ipynb   data audit, smoke test, evaluation harness
+tests/                                 tests for the bootstrap, evaluation and report code
 requirements.txt                       pinned dependencies
 ```
 
