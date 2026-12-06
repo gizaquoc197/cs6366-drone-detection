@@ -1,0 +1,72 @@
+{
+  "run": "img1280-s1",
+  "split": "val",
+  "weights": "runs/img1280-s1/weights/last.pt",
+  "imgsz": 1280,
+  "n_images": 548,
+  "metrics": {
+    "AP50-95": 0.226,
+    "AP50": 0.393,
+    "AP75": 0.224,
+    "AP_small": 0.147,
+    "AP_medium": 0.326,
+    "AP_large": 0.3815,
+    "AR@500": 0.367
+  },
+  "per_class_AP50-95": {
+    "pedestrian": 0.183,
+    "people": 0.107,
+    "bicycle": 0.056,
+    "car": 0.466,
+    "van": 0.263,
+    "truck": 0.206,
+    "tricycle": 0.099,
+    "awning-tricycle": null,
+    "bus": 0.344,
+    "motor": 0.158
+  },
+  "ultralytics_metrics": {
+    "mAP50-95": 0.194,
+    "mAP50": 0.339
+  },
+  "speed_ms_per_image": {
+    "preprocess": 1.182,
+    "inference": 9.653,
+    "postprocess": 1.4775
+  },
+  "device": "mps",
+  "bootstrap": {
+    "n": 1000,
+    "seed": 0,
+    "level": 0.95,
+    "unit": "scene",
+    "n_units": 76,
+    "ci": {
+      "AP50-95": [
+        0.214,
+        0.238
+      ],
+      "AP50": [
+        0.375,
+        0.411
+      ],
+      "AP75": [
+        0.211,
+        0.237
+      ],
+      "AP_small": [
+        0.138,
+        0.156
+      ],
+      "AP_medium": [
+        0.307,
+        0.345
+      ],
+      "AP_large": [
+        0.3315,
+        0.4315
+      ]
+    }
+  },
+  "predictions": "runs/eval/img1280-s1__val/predictions.json"
+}

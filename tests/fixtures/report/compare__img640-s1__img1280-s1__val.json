@@ -1,0 +1,60 @@
+{
+  "run_a": "img640-s1",
+  "run_b": "img1280-s1",
+  "split": "val",
+  "n": 1000,
+  "seed": 0,
+  "level": 0.95,
+  "unit": "scene",
+  "n_units": 76,
+  "diff": {
+    "AP50-95": {
+      "estimate": 0.04,
+      "ci": [
+        0.028,
+        0.052
+      ],
+      "share_b_better": 1.0
+    },
+    "AP50": {
+      "estimate": 0.067,
+      "ci": [
+        0.049,
+        0.085
+      ],
+      "share_b_better": 1.0
+    },
+    "AP75": {
+      "estimate": 0.044,
+      "ci": [
+        0.031,
+        0.057
+      ],
+      "share_b_better": 1.0
+    },
+    "AP_small": {
+      "estimate": 0.049,
+      "ci": [
+        0.04,
+        0.058
+      ],
+      "share_b_better": 1.0
+    },
+    "AP_medium": {
+      "estimate": 0.035,
+      "ci": [
+        0.016,
+        0.054
+      ],
+      "share_b_better": 1.0
+    },
+    "AP_large": {
+      "estimate": -0.0265,
+      "ci": [
+        -0.0765,
+        0.0235
+      ],
+      "share_b_better": 0.149
+    }
+  }
+}
