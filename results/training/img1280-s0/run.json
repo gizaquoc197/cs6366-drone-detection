@@ -1,0 +1,15 @@
+{
+  "name": "img1280-s0",
+  "imgsz": 1280,
+  "epochs": 50,
+  "seed": 0,
+  "batch": 16,
+  "fraction": 1.0,
+  "device": "mps",
+  "model": "yolo11n.pt",
+  "minutes": 322.3,
+  "save_dir": "runs/img1280-s0",
+  "ultralytics": "8.4.216",
+  "torch": "2.15.0",
+  "machine": "macOS-27.2.1-arm64-arm-64bit"
+}
