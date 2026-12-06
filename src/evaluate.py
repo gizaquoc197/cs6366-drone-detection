@@ -5,7 +5,7 @@
   python src/evaluate.py compare --a img640 --b img1280 --split val
 
 run predicts with Ultralytics (on the CPU by default), scores the predictions with our VisDrone-aware
-evaluator (src/visdrone_eval.py), adds image-level bootstrap confidence intervals (src/bootstrap.py)
+evaluator (src/visdrone_eval.py), adds scene-level bootstrap confidence intervals (src/bootstrap.py)
 and writes results/<run>__<split>.json. compare rescores the two saved prediction files and writes
 a paired bootstrap of the difference to results/compare__<a>__<b>__<split>.json. Both resample
 scenes, not images: frames of one VisDrone video sequence are strongly correlated.
