@@ -82,8 +82,12 @@ def load_ultralytics_predictions(pred_json, gt):
     return detections
 
 
-def evaluate(gt, detections, verbose=True):
-    """Run COCOeval and return overall, size-stratified and per-class AP (each as a fraction)."""
+def run_cocoeval(gt, detections, verbose=False):
+    """Run pycocotools' COCOeval with params.maxDets = MAX_DETS; return it evaluated and accumulated.
+
+    With verbose, also print COCOeval's summary table. Its first line (AP@[.50:.95]) uses 100
+    detections per image whatever params.maxDets says; summary() reports every metric at 500.
+    """
     coco_gt = COCO()
     coco_gt.dataset = gt
     coco_gt.createIndex()
@@ -96,22 +100,44 @@ def evaluate(gt, detections, verbose=True):
     E.accumulate()
     if verbose:
         E.summarize()
-    else:
-        import contextlib, io
-        with contextlib.redirect_stdout(io.StringIO()):
-            E.summarize()
+    return E
 
+
+def _mean_valid(values):
+    """Mean of the entries COCOeval filled in; it marks a class with no labelled object as -1."""
+    valid = values > -1
+    return float(values[valid].mean()) if valid.any() else float("nan")
+
+
+def summary(E):
+    """Overall, size-stratified and per-class AP and AR@500 (fractions) from a run_cocoeval result.
+
+    Every value is read from E.eval at the last maxDets entry (500 detections per image), averaging
+    only filled-in entries as COCOeval does. E.stats is not used: pycocotools' summarize() takes its
+    first value, AP50-95, at a fixed 100 detections per image.
+    """
+    p = E.params
+    m = len(p.maxDets) - 1
+    area = {label: i for i, label in enumerate(p.areaRngLbl)}
+    t50 = np.where(p.iouThrs == 0.5)[0]
+    t75 = np.where(p.iouThrs == 0.75)[0]
     # precision has shape [IoU thresholds, recall points, classes, area ranges, maxDets]
-    precision = E.eval["precision"][:, :, :, 0, -1]
-    per_class = {}
-    for k, name in enumerate(CLASS_NAMES):
-        p = precision[:, :, k]
-        per_class[name] = float(p[p > -1].mean()) if (p > -1).any() else float("nan")
-
-    s = E.stats
+    precision = E.eval["precision"][..., m]
+    recall = E.eval["recall"][:, :, area["all"], m]  # [IoU thresholds, classes]
+    pa = precision[:, :, :, area["all"]]
+    per_class = {name: _mean_valid(pa[:, :, k]) for k, name in enumerate(CLASS_NAMES)}
     return {
-        "AP50-95": s[0], "AP50": s[1], "AP75": s[2],
-        "AP_small": s[3], "AP_medium": s[4], "AP_large": s[5],
-        f"AR@{MAX_DETS[-1]}": s[8],
+        "AP50-95": _mean_valid(pa),
+        "AP50": _mean_valid(pa[t50]),
+        "AP75": _mean_valid(pa[t75]),
+        "AP_small": _mean_valid(precision[:, :, :, area["small"]]),
+        "AP_medium": _mean_valid(precision[:, :, :, area["medium"]]),
+        "AP_large": _mean_valid(precision[:, :, :, area["large"]]),
+        f"AR@{p.maxDets[-1]}": _mean_valid(recall),
         "per_class_AP50-95": per_class,
     }
+
+
+def evaluate(gt, detections, verbose=True):
+    """Run COCOeval and return overall, size-stratified and per-class AP (each as a fraction)."""
+    return summary(run_cocoeval(gt, detections, verbose=verbose))
