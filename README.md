@@ -71,7 +71,7 @@ The smoke-test model is not a result. The experiment below produces the results.
 
 [`notebooks/02_model_architecture.ipynb`](notebooks/02_model_architecture.ipynb)
 ([open in Colab](https://colab.research.google.com/github/gizaquoc197/cs6366-drone-detection/blob/main/notebooks/02_model_architecture.ipynb))
-explains the model: YOLO11n's backbone, neck and detection head, the three feature maps (strides 8, 16 and 32) that the head predicts from, and why the input size matters for tiny objects, which can only be found on the stride-8 map.
+explains the model: YOLO11n's backbone, neck and detection head, the three feature maps (strides 8, 16 and 32) that the head predicts from, and why the input size matters for tiny objects, which are found mostly on the stride-8 map.
 
 [`notebooks/03_demo.ipynb`](notebooks/03_demo.ipynb)
 ([open in Colab](https://colab.research.google.com/github/gizaquoc197/cs6366-drone-detection/blob/main/notebooks/03_demo.ipynb))
