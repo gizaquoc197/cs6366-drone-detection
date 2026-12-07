@@ -33,7 +33,7 @@ Paired differences on test-dev, 1280 px minus 640 px, for the two runs with the 
 
 - **1280 px beats 640 px in every seed pair**, and every interval lies well above zero. Training noise is small next to the effect: the three runs of one size differ by less than 0.003 in AP50-95.
 - **Small objects gain the most relative to where they start:** their AP more than doubles (0.059 to 0.131). In absolute terms, medium objects gain the most (+0.109).
-- **The cost:** 4.1 times the compute (6.7 to 27.4 GFLOPs per image), 3.6 times the inference time (Ultralytics' per-image timing on the CPU of an Apple M5 Max) and 3.2 times the training time (Apple GPU through MPS).
+- **The cost:** 4.1 times the compute (6.6 to 27.1 GFLOPs per image for our 10-class models), 3.6 times the inference time (Ultralytics' per-image timing on the CPU of an Apple M5 Max) and 3.2 times the training time (Apple GPU through MPS).
 - **The validation split agrees:** mean AP50-95 0.176 against 0.292, with a paired gain of +0.113 to +0.118 across the three seeds.
 
 ![AP per run with scene-level intervals on test-dev](figures/test/F1_headline.png)
