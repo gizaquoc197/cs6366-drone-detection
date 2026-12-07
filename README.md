@@ -73,6 +73,10 @@ The smoke-test model is not a result. The experiment below produces the results.
 ([open in Colab](https://colab.research.google.com/github/gizaquoc197/cs6366-drone-detection/blob/main/notebooks/02_model_architecture.ipynb))
 explains the model: YOLO11n's backbone, neck and detection head, the three feature maps (strides 8, 16 and 32) that the head predicts from, and why the input size matters for tiny objects, which can only be found on the stride-8 map.
 
+[`notebooks/03_demo.ipynb`](notebooks/03_demo.ipynb)
+([open in Colab](https://colab.research.google.com/github/gizaquoc197/cs6366-drone-detection/blob/main/notebooks/03_demo.ipynb))
+shows the two seed-0 models at work. It picks six validation images before looking at any prediction: the three images, from different scenes, with the most tiny objects, and three more sampled from other scenes. It runs both models on the CPU, matches predictions to labelled objects at IoU 0.5 with the evaluator's rule for ignored regions, and draws the objects each model finds and misses, and its false alarms, side by side. It also counts the tiny objects found at each input size, and ends with `compare(path)`, which runs both models on any image. These counts illustrate the result; the measured result is the AP in [Results](#results).
+
 The notebooks run on Colab: they clone this repository and install `requirements.txt`. To run them locally, install the requirements in a Python 3.10–3.12 environment and start Jupyter from the repository root.
 
 ## Reproducing the results
@@ -116,6 +120,7 @@ src/report.py                          figures and summary table from the result
 docs/results_format.md                 format of the results files
 notebooks/01_data_and_baseline.ipynb   data audit, smoke test, evaluation harness
 notebooks/02_model_architecture.ipynb  the model's layers, feature maps and strides
+notebooks/03_demo.ipynb                both input sizes on six validation images, and a live comparison
 results/                               scores, paired comparisons and training logs of the six runs
 figures/val/, figures/test/            figures and summary tables for each split
 tests/                                 tests for the bootstrap, evaluation and report code
